@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+dist/
+.env
+.env.local
+.vscode/
+.idea/
+
+# uncomment to keep lab data out of git:
+# uploads/*.csv

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OptiComp 2.0 — Developer Handoff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d1117; --surface: #161b22; --surface2: #1c2333; --border: #21262d;
+  --text: #e6edf3; --muted: #7d8590; --accent: #2dd4bf; --green: #4ade80;
+  --red: #f87171; --yellow: #facc15; --font: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+/* Layout */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { width: 240px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 0; }
+.main { flex: 1; max-width: 900px; padding: 48px 56px; overflow: auto; }
+
+/* Sidebar nav */
+.sidebar-logo { padding: 0 20px 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.sidebar-logo .wordmark { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.sidebar-logo .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.nav-section { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 12px 20px 6px; }
+.nav-link { display: block; padding: 6px 20px; font-size: 13px; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; transition: all 0.12s; }
+.nav-link:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-link.active { color: var(--accent); border-left-color: var(--accent); background: rgba(45,212,191,0.06); }
+
+/* Content */
+h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); margin-bottom: 10px; line-height: 1.15; }
+h2 { font-size: 22px; font-weight: 700; color: var(--text); margin: 48px 0 16px; letter-spacing: -0.02em; border-top: 1px solid var(--border); padding-top: 36px; }
+h2:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+h3 { font-size: 15px; font-weight: 700; color: var(--text); margin: 28px 0 10px; }
+p { color: #94a3b8; margin-bottom: 14px; }
+p:last-child { margin-bottom: 0; }
+ul, ol { color: #94a3b8; padding-left: 20px; margin-bottom: 14px; }
+li { margin-bottom: 5px; }
+strong { color: var(--text); font-weight: 600; }
+a { color: var(--accent); text-decoration: none; }
+
+/* Code */
+code { font-family: var(--mono); font-size: 12px; background: var(--surface2); padding: 2px 6px; border-radius: 4px; color: var(--accent); border: 1px solid var(--border); }
+pre { font-family: var(--mono); font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; overflow-x: auto; margin: 14px 0; line-height: 1.65; }
+pre code { background: none; border: none; padding: 0; color: var(--text); }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; }
+.card-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.card p { font-size: 13px; margin-bottom: 0; }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+th { background: var(--surface2); padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: #94a3b8; vertical-align: top; }
+td:first-child { color: var(--text); font-weight: 500; }
+tr:last-child td { border-bottom: none; }
+
+/* Badges */
+.badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.badge-green  { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+.badge-yellow { background: rgba(250,204,21,0.15);  color: #facc15; border: 1px solid rgba(250,204,21,0.3); }
+.badge-blue   { background: rgba(45,212,191,0.15);  color: #2dd4bf; border: 1px solid rgba(45,212,191,0.3); }
+.badge-muted  { background: rgba(125,133,144,0.15); color: #7d8590; border: 1px solid rgba(125,133,144,0.3); }
+
+/* Section dividers */
+.divider { height: 1px; background: var(--border); margin: 36px 0; }
+
+/* Callout */
+.callout { border-left: 3px solid var(--accent); background: rgba(45,212,191,0.06); padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+.callout p { color: #94a3b8; font-size: 13px; }
+.callout strong { color: var(--accent); }
+
+/* Hero */
+.hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(45,212,191,0.1); border: 1px solid rgba(45,212,191,0.3); color: var(--accent); padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-bottom: 16px; }
+.hero-sub { font-size: 16px; color: var(--muted); margin-bottom: 0; }
+
+/* Scrollbar */
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Flow diagram */
+.flow { display: flex; align-items: center; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+.flow-step { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--text); }
+.flow-step.accent { background: rgba(45,212,191,0.10); border-color: rgba(45,212,191,0.4); color: var(--accent); }
+.flow-arrow { color: var(--muted); font-size: 16px; }
+
+/* Component tree */
+.tree { font-family: var(--mono); font-size: 12px; color: #94a3b8; line-height: 1.9; }
+.tree .comp { color: var(--accent); }
+.tree .prop { color: #facc15; }
+.tree .comment { color: #475569; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="wordmark">OptiComp 2.0</div>
+    <div class="sub">Developer Handoff · April 2026</div>
+  </div>
+  <div class="nav-section">Overview</div>
+  <a class="nav-link" href="#overview">Product Summary</a>
+  <a class="nav-link" href="#workflow">User Workflow</a>
+  <a class="nav-link" href="#tech">Tech Stack</a>
+  <div class="nav-section">Architecture</div>
+  <a class="nav-link" href="#components">Component Tree</a>
+  <a class="nav-link" href="#state">State Management</a>
+  <a class="nav-link" href="#data-models">Data Models</a>
+  <div class="nav-section">Screens</div>
+  <a class="nav-link" href="#screen-data">Data Tab</a>
+  <a class="nav-link" href="#screen-analysis">Analysis Tab</a>
+  <a class="nav-link" href="#screen-calc">Calculation Tab</a>
+  <a class="nav-link" href="#screen-routes">Route Manager</a>
+  <div class="nav-section">Services</div>
+  <a class="nav-link" href="#optimizer">Optimization Algorithm</a>
+  <a class="nav-link" href="#recovery">Recovery Rate Calc</a>
+  <a class="nav-link" href="#csv">CSV Formats</a>
+  <div class="nav-section">Handoff</div>
+  <a class="nav-link" href="#backend">Backend Integration</a>
+  <a class="nav-link" href="#todos">Known Gaps / TODOs</a>
+</aside>
+
+<!-- Main content -->
+<main class="main">
+
+  <!-- Hero -->
+  <div style="margin-bottom:48px">
+    <div class="hero-badge">⬡ Alloy Composition Optimizer</div>
+    <h1>OptiComp 2.0</h1>
+    <p class="hero-sub">Developer handoff document covering architecture, data models, screen specifications, core algorithms, and implementation notes for the v2.0 web prototype.</p>
+  </div>
+
+  <!-- Overview -->
+  <h2 id="overview">Product Summary</h2>
+  <p>OptiComp is a <strong>web-based tool</strong> for alloy metallurgists to calculate optimal feedstock blends for a target melt composition. The three-step workflow is: import historical cast data → analyse element recovery rates → compute feedstock weights for new casts.</p>
+
+  <div class="callout"><p><strong>Core value:</strong> Recovery rate regression accounts for element loss during melting. Without it, naive mass-balance calculations systematically miss targets. OptiComp learns recovery rates from historical casts and applies them during optimisation.</p></div>
+
+  <h3>Key Concepts</h3>
+  <table>
+    <tr><th>Term</th><th>Definition</th></tr>
+    <tr><td>Feedstock</td><td>A raw material input (e.g. Pig Iron, Ferro-Chrome). Has a known composition (element weight %).</td></tr>
+    <tr><td>Cast</td><td>A historical heat record. Contains feedstock weights used and final alloy composition achieved.</td></tr>
+    <tr><td>Recovery Rate</td><td>Fraction of an element's input mass that appears in the final melt. Typically 0.6–0.99. Estimated by linear regression over historical casts.</td></tr>
+    <tr><td>Route</td><td>A named saved session: cast selections, element targets, feedstock constraints. Stored in localStorage.</td></tr>
+  </table>
+
+  <!-- Workflow -->
+  <h2 id="workflow">User Workflow</h2>
+  <div class="flow">
+    <div class="flow-step accent">1 · Data</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Import 3 CSVs</div><div class="flow-arrow">→</div>
+    <div class="flow-step accent">2 · Analysis</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Fit recovery rates</div><div class="flow-arrow">→</div>
+    <div class="flow-step accent">3 · Calculation</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Optimise & export</div>
+  </div>
+  <ol>
+    <li><strong>Data tab</strong> — Drag-and-drop or browse for three CSVs: feedstock compositions, feedstock weights per cast, final cast compositions.</li>
+    <li><strong>Analysis tab</strong> — For each element, view a scatter plot of input vs output mass. Toggle casts in/out, run Auto-select (IQR outlier removal), and view the fitted linear regression (recovery slope + R²).</li>
+    <li><strong>Calculation tab</strong> — Select feedstocks, set element targets, run the constrained quadratic optimiser. Export results as CSV or Excel. Batch mode: import a job CSV and run multiple optimisations at once.</li>
+  </ol>
+
+  <!-- Tech Stack -->
+  <h2 id="tech">Tech Stack</h2>
+  <table>
+    <tr><th>Layer</th><th>Choice</th><th>Notes</th></tr>
+    <tr><td>UI Framework</td><td>React 18 (CDN, Babel standalone)</td><td>No build step. JSX transpiled in-browser via Babel standalone.</td></tr>
+    <tr><td>Charting</td><td>Chart.js 4.4</td><td>Scatter plots for recovery analysis. Custom regression-line plugin.</td></tr>
+    <tr><td>CSV Parsing</td><td>Papa Parse 5.4</td><td>Handles varied column names, missing values, type coercion.</td></tr>
+    <tr><td>Excel Export</td><td>SheetJS (xlsx) 0.18</td><td>Writes multi-sheet XLSX client-side.</td></tr>
+    <tr><td>Optimiser</td><td>Pure JS (projected gradient descent)</td><td>See Optimization Algorithm section. No external dep.</td></tr>
+    <tr><td>Persistence</td><td>localStorage</td><td>Routes only. No backend. Key: <code>oc2_routes</code>, <code>oc2_active</code>.</td></tr>
+    <tr><td>Fonts</td><td>Inter (Google Fonts) + JetBrains Mono</td><td>Loaded from CDN.</td></tr>
+  </table>
+
+  <!-- Components -->
+  <h2 id="components">Component Tree</h2>
+  <pre><code class="tree"><span class="comp">App</span>                         <span class="comment">// Root — holds all lifted state</span>
+├─ <span class="comp">TopNav</span>                    <span class="comment">// Step tabs + Routes button + logo</span>
+├─ <span class="comp">DataTab</span>                   <span class="comment">// CSV import with drag-drop</span>
+├─ <span class="comp">AnalysisTab</span>               <span class="comment">// Recovery analysis hero screen</span>
+│  ├─ <span class="comp">ElementList</span>            <span class="comment">// Left sidebar: element buttons + status dots</span>
+│  ├─ <span class="comp">PlotHeader</span>             <span class="comment">// Regression stats + controls bar</span>
+│  ├─ <span class="comp">RecoveryChart</span>          <span class="comment">// Chart.js scatter + regression line plugin</span>
+│  ├─ <span class="comp">CastStrip</span>              <span class="comment">// Chip row for toggling individual casts</span>
+│  └─ <span class="comp">StatsPanel</span>             <span class="comment">// Right panel (balanced layout only)</span>
+├─ <span class="comp">CalcTab</span>                   <span class="comment">// 3-column: feedstocks | elements | results</span>
+│  ├─ <span class="comp">FeedstockPanel</span>         <span class="comment">// Checkbox list + min/max weight inputs</span>
+│  ├─ <span class="comp">ElementPanel</span>           <span class="comment">// Table: type selector, target %, recovery badge</span>
+│  └─ <span class="comp">ResultsPanel</span>           <span class="comment">// Single/Batch toggle</span>
+│     ├─ <span class="comp">SingleMode</span>          <span class="comment">// Weight input → run → waterfall + composition table</span>
+│     └─ <span class="comp">BatchMode</span>           <span class="comment">// CSV import → job table → run all → results table</span>
+├─ <span class="comp">RouteManager</span>              <span class="comment">// Modal: save/load/rename/delete named sessions</span>
+└─ <span class="comp">TweaksPanel</span>               <span class="comment">// Floating panel: layout + accent colour</span></code></pre>
+
+  <!-- State -->
+  <h2 id="state">State Management</h2>
+  <p>All shared state lives in <code>App</code> and is passed down as props. No context or global stores are used.</p>
+  <table>
+    <tr><th>State Key</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>appData</code></td><td><code>{feedstocks, casts, elements}</code></td><td>Parsed CSV data. Starts as mock; replaced on import.</td></tr>
+    <tr><td><code>castSel</code></td><td><code>{[element]: {[castId]: boolean}}</code></td><td>Which casts are included per element for regression.</td></tr>
+    <tr><td><code>fsSel</code></td><td><code>{[fsId]: {on, min, max}}</code></td><td>Feedstock selection + weight constraints for optimisation.</td></tr>
+    <tr><td><code>elCfg</code></td><td><code>{[el]: {type, targetValue, maxValue}}</code></td><td>Element role (target/residual/ignore) and target %.</td></tr>
+    <tr><td><code>totalWt</code></td><td><code>number</code></td><td>Target total melt weight in grams.</td></tr>
+    <tr><td><code>calcResult</code></td><td><code>OptResult | null</code></td><td>Latest optimisation result.</td></tr>
+    <tr><td><code>routes</code></td><td><code>Route[]</code></td><td>Saved sessions (persisted to localStorage).</td></tr>
+    <tr><td><code>tweaks</code></td><td><code>{analysisLayout, accent}</code></td><td>UI preferences. Persisted via postMessage to host.</td></tr>
+  </table>
+  <p><strong>Route save</strong> snapshots <code>{castSel, fsSel, elCfg, totalWt}</code>. <strong>Route load</strong> restores all four. Recovery rates are re-derived on render from <code>castSel + appData.casts</code>.</p>
+
+  <!-- Data Models -->
+  <h2 id="data-models">Data Models</h2>
+  <pre><code>// TypeScript-style interfaces
+
+interface Feedstock {
+  id: string;             // Slugified name, e.g. "pig_iron"
+  name: string;           // Display name, e.g. "Pig Iron"
+  composition: Record&lt;string, number&gt;; // Element symbol → weight %
+}
+
+interface Cast {
+  id: string;             // e.g. "C001"
+  feedstockWeights: Record&lt;string, number&gt;; // Feedstock name → kg used
+  totalWeight: number;    // Total output mass, kg
+  finalComposition: Record&lt;string, number&gt;; // Element → weight %
+  inputMasses: Record&lt;string, number&gt;;      // Computed: element → kg input
+}
+
+interface RecoveryRate {
+  slope: number;      // recovery fraction (0–1)
+  intercept: number;  // kg (usually near 0)
+  r2: number;         // coefficient of determination
+}
+
+interface Route {
+  id: string;
+  name: string;
+  description: string;
+  createdAt: string;    // ISO-8601
+  updatedAt: string;
+  state: {
+    castSel: Record&lt;string, Record&lt;string, boolean&gt;&gt;;
+    fsSel:   Record&lt;string, { on: boolean; min: number; max: number }&gt;;
+    elCfg:   Record&lt;string, { type: 'target'|'residual'|'ignore'; targetValue: string; maxValue: string }&gt;;
+    totalWt: number;
+  };
+}
+
+interface OptResult {
+  weights: Record&lt;string, number&gt;;     // fsId → grams
+  predictedComp: Record&lt;string, number&gt;; // element → weight %
+  residuals: Record&lt;string, number&gt;;
+  rmse: number; // % — root mean squared error across target elements
+}</code></pre>
+
+  <!-- Screens -->
+  <h2 id="screen-data">Screen: Data Tab</h2>
+  <table>
+    <tr><th>Element</th><th>Behaviour</th></tr>
+    <tr><td>Drag-drop zone</td><td>Accepts 1–3 CSVs simultaneously. Drops are assigned in order: FC → FW → CC. Visual feedback on dragover.</td></tr>
+    <tr><td>Individual browse buttons</td><td>File input picker per CSV type.</td></tr>
+    <tr><td>Import button</td><td>Enabled when all 3 files selected. Calls <code>parseFeedstockCompositions</code>, <code>parseFeedstockWeights</code>, <code>parseCastCompositions</code>, then <code>buildAppData</code>. On success updates <code>appData</code> + resets downstream state.</td></tr>
+    <tr><td>Status banner</td><td>Shows parse result: count of feedstocks, casts, elements. Red on error with message.</td></tr>
+  </table>
+
+  <h2 id="screen-analysis">Screen: Analysis Tab</h2>
+  <table>
+    <tr><th>Element</th><th>Behaviour</th></tr>
+    <tr><td>Element sidebar</td><td>One button per element. Status dot colour: green (R²>0.85), yellow (0.60–0.85), red (<0.60), grey (no data). Shows fitted recovery % inline.</td></tr>
+    <tr><td>Plot header</td><td>Shows selected element name, fitted Recovery %, R², Intercept. "Auto-select" runs IQR outlier detection and deselects outlier casts. "All" restores all casts.</td></tr>
+    <tr><td>Scatter chart</td><td>X = element input mass (kg), Y = element output mass (kg). Included points in accent colour, excluded in red outline. Regression line overlaid as dashed stroke. Chart.js plugin draws it in <code>afterDatasetsDraw</code>.</td></tr>
+    <tr><td>Cast chip strip</td><td>One chip per cast. Click to toggle inclusion. Accent fill = included; ghost = excluded.</td></tr>
+    <tr><td>Stats panel (balanced)</td><td>Right panel showing slope, intercept, R², casts used. Shown only in "balanced" layout tweak.</td></tr>
+  </table>
+
+  <h2 id="screen-calc">Screen: Calculation Tab</h2>
+  <table>
+    <tr><th>Panel</th><th>Behaviour</th></tr>
+    <tr><td>Feedstocks (left)</td><td>Checkbox per feedstock. When checked, exposes min/max weight inputs. Values stored in <code>fsSel</code>.</td></tr>
+    <tr><td>Elements (middle)</td><td>Table with type selector (ignore/target/residual), target %, max % inputs. Recovery badge shows rate + R² inline — green/yellow/red by quality.</td></tr>
+    <tr><td>Calculation (right)</td><td>Single/Batch toggle. Single: weight input + Calculate → results with RMSE + waterfall bars + composition table + CSV/Excel export. Batch: import job CSV → job table → Run All → results table + batch Excel export.</td></tr>
+  </table>
+
+  <h2 id="screen-routes">Screen: Route Manager</h2>
+  <p>Full-screen modal. Saves/loads/renames/deletes named sessions. Each route stores <code>castSel + fsSel + elCfg + totalWt</code>.</p>
+  <ul>
+    <li><strong>Save</strong> — prompts for name + optional description; creates new route entry.</li>
+    <li><strong>Load</strong> — restores all four state slices. Recovery rates re-derived automatically.</li>
+    <li><strong>Rename</strong> — inline input field; commits on Enter or blur.</li>
+    <li><strong>Delete</strong> — two-click confirmation inline.</li>
+    <li><strong>Active indicator</strong> — loaded route shown with accent highlight + "Active" badge.</li>
+  </ul>
+
+  <!-- Optimizer -->
+  <h2 id="optimizer">Optimization Algorithm</h2>
+  <p>Implemented in <code>oc/optimize.js</code> as a pure-JS <strong>projected gradient descent</strong> solver for the quadratic program:</p>
+  <pre><code>Minimize:   Σ_e  (predicted_e - target_e)²
+Subject to: Σ_j  w_j = W_total
+            lb_j ≤ w_j ≤ ub_j   ∀j
+
+where predicted_e = Σ_j (comp[e][j] × recovery[e] × w_j) / W_total</code></pre>
+  <h3>Projection step</h3>
+  <p>At each gradient step, <code>projectBoxSimplex(x, S, lb, ub)</code> projects onto the box-constrained simplex via binary search on the Lagrange multiplier λ for the equality constraint:</p>
+  <pre><code>v_i = clamp(x_i − λ, lb_i, ub_i)   s.t.  Σ v_i = S</code></pre>
+  <p>Binary search converges in ~80 iterations. O(n) per evaluation → O(n log n) total.</p>
+  <h3>Line search</h3>
+  <p>Armijo backtracking: step size halved up to 25 times until sufficient decrease. If no step found, declares convergence.</p>
+  <h3>Output</h3>
+  <p>Returns <code>{weights, predictedComp, residuals, rmse}</code>. <strong>RMSE</strong> is in % units — root mean squared error across target elements vs their targets. Guidance: &lt;0.5% excellent, 0.5–2% good, &gt;2% indicates infeasible targets or missing recovery data.</p>
+
+  <!-- Recovery -->
+  <h2 id="recovery">Recovery Rate Calculation</h2>
+  <p>Implemented in <code>oc/utils.js</code> as pure functions.</p>
+  <h3>linearRegression(points)</h3>
+  <p>Ordinary least squares on <code>{x, y}</code> pairs. Returns <code>{slope, intercept, r2}</code>. slope = recovery rate (dimensionless). Points: x = element input mass (kg), y = element output mass (kg).</p>
+  <h3>detectOutliers(points)</h3>
+  <p>Fits a first-pass regression, computes residuals, then applies <strong>IQR rule</strong>: outlier if residual &lt; Q1 − 1.5×IQR or &gt; Q3 + 1.5×IQR. Returns boolean array. Requires ≥ 4 points.</p>
+  <h3>getScatterPoints(element, casts, includedIds)</h3>
+  <p>Extracts (x=inputMass, y=outputMass) pairs per cast. <code>inputMasses</code> must be pre-computed during CSV parsing by summing feedstock contributions.</p>
+
+  <!-- CSV formats -->
+  <h2 id="csv">CSV Formats</h2>
+  <h3>Feedstock Compositions (<code>feedstock_compositions.csv</code>)</h3>
+  <pre><code>precursor_name, C,    Si,   Mn,   Cr,    Fe,   Mo
+Pig Iron,       4.0,  0.8,  0.5,  0,     94.5, 0
+HC Ferro-Chrome,7.5,  1.0,  0,    68.0,  23.5, 0
+Ferro-Silicon,  0,    45.0, 0,    0,     55.0, 0</code></pre>
+  <p>First column: precursor name (any header containing "precursor", "name", or "feedstock"). Remaining columns: element symbols. Values are weight %. Zeros and blanks are ignored.</p>
+
+  <h3>Feedstock Weights (<code>feedstock_weights.csv</code>)</h3>
+  <pre><code>cast_ID, Pig Iron, HC Ferro-Chrome, Ferro-Silicon, Total_Weight
+C001,    35.2,     12.4,            1.8,            148.6
+C002,    40.1,     10.2,            2.1,            152.4</code></pre>
+  <p>First column: cast ID. Remaining columns: feedstock names matching <code>precursor_name</code> in the compositions file. Optional <code>Total_Weight</code> column; if absent, computed as sum of feedstock weights.</p>
+
+  <h3>Cast Compositions (<code>cast_compositions.csv</code>)</h3>
+  <pre><code>cast_ID, C,    Si,   Mn,   Cr,    Fe
+C001,    0.25, 1.12, 0.82, 5.60,  88.4
+C002,    0.22, 1.05, 0.79, 5.41,  89.1</code></pre>
+  <p>Final measured composition of each cast in weight %. Must share cast IDs with the weights file for <code>inputMasses</code> to be computed correctly.</p>
+
+  <h3>Batch Job CSV</h3>
+  <pre><code>Job_ID, Element, Type,     Target_Value, Max_Value, Total_Weight
+H-001,  C,       target,   0.25,         0.30,      155
+H-001,  Mn,      residual, ,             ,          155
+H-001,  Cr,      target,   5.5,          6.0,       155
+H-002,  C,       target,   0.30,         ,          160</code></pre>
+  <p>One row per element constraint per job. Multiple jobs share the same feedstock selection set in the UI. Missing <code>Max_Value</code> = no upper bound on that element.</p>
+
+  <!-- Backend -->
+  <h2 id="backend">Backend Integration Notes</h2>
+  <p>The prototype runs entirely client-side. For production, consider this service split:</p>
+  <table>
+    <tr><th>Concern</th><th>Current</th><th>Production Option</th></tr>
+    <tr><td>Data storage</td><td>localStorage + in-memory</td><td>SQLite / PostgreSQL (existing <code>opticomp_analysis.db</code> schema)</td></tr>
+    <tr><td>CSV parsing</td><td>Papa Parse (client)</td><td>pandas on server; return structured JSON</td></tr>
+    <tr><td>Optimisation</td><td>Pure JS gradient descent</td><td>scipy.optimize (SLSQP) — same problem formulation, more robust</td></tr>
+    <tr><td>Route storage</td><td>localStorage JSON</td><td>User-scoped DB table; share via URL token</td></tr>
+    <tr><td>Export</td><td>SheetJS client</td><td>openpyxl on server, return blob</td></tr>
+  </table>
+
+  <div class="callout">
+    <p><strong>API contract sketch:</strong> <code>POST /api/optimize</code> — body: <code>{feedstocks, elementConfig, totalWeight, recoveryRates, fsConstraints}</code> → <code>{weights, predictedComp, rmse}</code>. The JS optimiser output matches this shape exactly; drop-in replaceable.</p>
+  </div>
+
+  <!-- TODOs -->
+  <h2 id="todos">Known Gaps / TODOs</h2>
+  <table>
+    <tr><th>Item</th><th>Priority</th><th>Notes</th></tr>
+    <tr><td>Real data end-to-end test</td><td><span class="badge badge-green">High</span></td><td>Test with production CSVs from v1 <code>sample_data/</code>. Verify inputMasses computed correctly.</td></tr>
+    <tr><td>Optimiser: add per-element loss weights</td><td><span class="badge badge-yellow">Medium</span></td><td>Some elements (e.g. C) need tighter tolerance than others. Add weight vector to objective.</td></tr>
+    <tr><td>Auto-analyse all elements</td><td><span class="badge badge-yellow">Medium</span></td><td>"Auto-select" currently operates on the selected element only. Add "Analyse All" button that runs auto-select + regression for every element in sequence.</td></tr>
+    <tr><td>Manual recovery override</td><td><span class="badge badge-yellow">Medium</span></td><td>Allow user to manually type a recovery % for an element, bypassing regression. Needed when data is sparse.</td></tr>
+    <tr><td>Route data portability</td><td><span class="badge badge-yellow">Medium</span></td><td>Export/import routes as JSON. Currently only in localStorage.</td></tr>
+    <tr><td>Plot point click → cast detail</td><td><span class="badge badge-muted">Low</span></td><td>Clicking a scatter point could open a cast detail card showing all element data for that heat.</td></tr>
+    <tr><td>Keyboard navigation</td><td><span class="badge badge-muted">Low</span></td><td>v1 had 18 keyboard shortcuts. Re-implement for Analysis tab (arrow keys to switch elements, Space to toggle cast).</td></tr>
+    <tr><td>Responsive / narrow viewports</td><td><span class="badge badge-muted">Low</span></td><td>Fixed-column layout breaks below ~1100px. Not a priority for desktop-only use.</td></tr>
+  </table>
+
+  <div class="divider"></div>
+  <p style="color:var(--muted);font-size:12px">Generated April 2026 · OptiComp 2.0 prototype · Web UI handoff</p>
+
+</main>
+</div>
+
+<script>
+  // Highlight active sidebar link on scroll
+  const links = document.querySelectorAll('.nav-link');
+  const headings = document.querySelectorAll('h2[id]');
+  const obs = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    }
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  headings.forEach(h => obs.observe(h));
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Workflow — Mocks</title>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0d1117;
+    --surface:  #161b22;
+    --surface2: #1c2333;
+    --surface3: #252d3d;
+    --border:   #21262d;
+    --border2:  #2d3340;
+    --text:     #e6edf3;
+    --muted:    #7d8590;
+    --dim:      #4a5360;
+    --accent:   #2dd4bf;
+    --accent-dim: rgba(45,212,191,0.10);
+    --green:    #4ade80;
+    --green-dim: rgba(74,222,128,0.12);
+    --red:      #f87171;
+    --red-dim: rgba(248,113,113,0.12);
+    --yellow:   #facc15;
+    --yellow-dim: rgba(250,204,21,0.12);
+    --blue:     #60a5fa;
+    --blue-dim: rgba(96,165,250,0.12);
+    --purple:   #c084fc;
+    --purple-dim: rgba(192,132,252,0.12);
+    --font:     'Inter', system-ui, -apple-system, sans-serif;
+    --mono:     'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
+    background: #f0eee9;
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top nav */
+  .nav {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 48px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 9px; margin-right: 24px;
+  }
+  .nav-mark {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; color: #0f172a;
+  }
+  .nav-title { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; }
+  .nav-tabs { display: flex; gap: 2px; height: 100%; align-items: stretch; }
+  .nav-tab {
+    display: flex; align-items: center; padding: 0 14px;
+    border: none; background: transparent; cursor: pointer;
+    font-size: 12.5px; color: var(--muted); font-weight: 500;
+    border-bottom: 2px solid transparent;
+  }
+  .nav-tab.active { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+
+  .nav-spacer { flex: 1; }
+
+  .nav-action {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 6px;
+    background: var(--accent); color: #0f172a;
+    border: none; cursor: pointer;
+    font-size: 12px; font-weight: 600;
+  }
+  .nav-action.ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+  /* Generic */
+  .row { display: flex; align-items: center; }
+  .col { display: flex; flex-direction: column; }
+  .gap-4 { gap: 4px; } .gap-6 { gap: 6px; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; } .gap-20 { gap: 20px; } .gap-24 { gap: 24px; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .dim { color: var(--dim); }
+  .small { font-size: 11px; }
+  .xs { font-size: 10.5px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em;
+    border: 1px solid transparent;
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .pill.planned    { background: var(--blue-dim); color: var(--blue); border-color: rgba(96,165,250,0.3); }
+  .pill.charged    { background: var(--purple-dim); color: var(--purple); border-color: rgba(192,132,252,0.3); }
+  .pill.cast       { background: var(--yellow-dim); color: var(--yellow); border-color: rgba(250,204,21,0.3); }
+  .pill.processed  { background: rgba(251,146,60,0.12); color: #fb923c; border-color: rgba(251,146,60,0.3); }
+  .pill.measured   { background: var(--green-dim); color: var(--green); border-color: rgba(74,222,128,0.3); }
+  .pill.cancelled  { background: rgba(125,133,144,0.15); color: var(--muted); border-color: rgba(125,133,144,0.3); }
+
+  /* Tables */
+  table.data {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+  }
+  table.data th {
+    text-align: left; font-weight: 500; color: var(--muted);
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+    background: var(--surface);
+    position: sticky; top: 0;
+  }
+  table.data td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  table.data tr:hover td { background: rgba(255,255,255,0.02); }
+  table.data tr.selected td { background: var(--accent-dim); }
+  table.data .num { font-family: var(--mono); font-size: 11.5px; text-align: right; }
+
+  /* Cards & sections */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* Inputs preview */
+  .inp {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 9px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: var(--font);
+  }
+  .inp.mono { font-family: var(--mono); font-size: 11.5px; }
+  .inp.right { text-align: right; }
+
+  /* Stage strip */
+  .stages {
+    display: flex; align-items: stretch; gap: 0;
+    border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden;
+  }
+  .stage {
+    flex: 1; padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 2px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .stage:last-child { border-right: none; }
+  .stage.done { background: var(--surface); }
+  .stage.done .stage-label { color: var(--muted); }
+  .stage.current { background: var(--accent-dim); }
+  .stage.current .stage-label { color: var(--accent); font-weight: 700; }
+  .stage.locked { opacity: 0.45; }
+  .stage-num {
+    font-family: var(--mono); font-size: 10px; color: var(--dim);
+    letter-spacing: 0.06em;
+  }
+  .stage.done .stage-num { color: var(--green); }
+  .stage.current .stage-num { color: var(--accent); }
+  .stage-label { font-size: 12px; font-weight: 500; color: var(--text); }
+  .stage-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Reset for nested artboards */
+  .artboard-root {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+</style>
+
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="screens/CastsList.jsx"></script>
+<script type="text/babel" src="screens/CastDetail.jsx"></script>
+<script type="text/babel" src="screens/RouteWorkspace.jsx"></script>
+<script type="text/babel" src="screens/shared.jsx"></script>
+<script type="text/babel" src="main.jsx"></script>
+</body>
+</html>
