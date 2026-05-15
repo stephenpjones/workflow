@@ -9,6 +9,7 @@ function App() {
   const [bootStatus, setBootStatus] = useState('loading');
   const toaster = window.useToast();
   const confirmer = window.useConfirm();
+  const term = window.useTerminal();
 
   // Boot: try localStorage, else migrate from CSVs, else empty
   useEffect(() => {
@@ -122,26 +123,65 @@ function App() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
       <TopNav active={route.tab} onNav={setRoute} right={
-        <div style={{ display: 'flex', gap: 8 }}>{navAfterReset}{navRight}</div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <AgentToggleChip open={term.open} onToggle={() => term.setOpen(o => !o)} />
+          {navAfterReset}{navRight}
+        </div>
       } />
 
-      <div style={{ flex: 1, overflow: 'hidden' }}>
-        {route.tab === 'casts' && !route.castId &&
-          <CastsList state={state} onNav={setRoute} onCreate={() => setNewCastOpen(true)} />}
-        {route.tab === 'casts' && route.castId &&
-          <CastDetail state={state} castId={route.castId} onNav={setRoute} onUpdate={updateCast} onCancel={cancelCast} toast={toaster.show} />}
-        {route.tab === 'routes' && !route.routeId &&
-          <RoutesList state={state} onNav={setRoute} onCreate={createRoute} />}
-        {route.tab === 'routes' && route.routeId &&
-          <RouteWorkspace state={state} routeId={route.routeId} onNav={setRoute} onUpdateRoute={updateRoute} onDeleteRoute={deleteRoute} toast={toaster.show} />}
-        {route.tab === 'feedstocks' &&
-          <Feedstocks state={state} onUpdate={updateFeedstock} onCreate={createFeedstocks} onDelete={deleteFeedstock} toast={toaster.show} />}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+        <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+          {route.tab === 'casts' && !route.castId &&
+            <CastsList state={state} onNav={setRoute} onCreate={() => setNewCastOpen(true)} />}
+          {route.tab === 'casts' && route.castId &&
+            <CastDetail state={state} castId={route.castId} onNav={setRoute} onUpdate={updateCast} onCancel={cancelCast} toast={toaster.show} />}
+          {route.tab === 'routes' && !route.routeId &&
+            <RoutesList state={state} onNav={setRoute} onCreate={createRoute} />}
+          {route.tab === 'routes' && route.routeId &&
+            <RouteWorkspace state={state} routeId={route.routeId} onNav={setRoute} onUpdateRoute={updateRoute} onDeleteRoute={deleteRoute} toast={toaster.show} />}
+          {route.tab === 'feedstocks' &&
+            <Feedstocks state={state} onUpdate={updateFeedstock} onCreate={createFeedstocks} onDelete={deleteFeedstock} toast={toaster.show} />}
+        </div>
+
+        {term.open && (
+          <TerminalDock
+            state={state}
+            onNav={setRoute}
+            onMutate={(producer) => setState(s => producer(s))}
+            height={term.height}
+            onResize={term.setHeight}
+            onClose={() => term.setOpen(false)}
+          />
+        )}
       </div>
 
       <NewCastModal open={newCastOpen} onClose={() => setNewCastOpen(false)} state={state} onCreate={createCast} toast={toaster.show} />
       {toaster.node}
       {confirmer.node}
     </div>
+  );
+}
+
+function AgentToggleChip({ open, onToggle }) {
+  return (
+    <button onClick={onToggle} title="Toggle agent terminal (⌘`)" style={{
+      display: 'flex', alignItems: 'center', gap: 8,
+      padding: '4px 10px', borderRadius: 6,
+      border: '1px solid ' + (open ? 'var(--accent)' : 'var(--border)'),
+      background: open ? 'var(--accent-dim)' : 'var(--surface2)',
+      color: open ? 'var(--accent)' : 'var(--muted)',
+      fontSize: 11.5, fontFamily: 'var(--font)', cursor: 'pointer',
+      transition: 'background 0.12s, border-color 0.12s, color 0.12s',
+    }}>
+      <span style={{
+        width: 6, height: 6, borderRadius: '50%',
+        background: open ? 'var(--accent)' : 'var(--green)',
+        boxShadow: '0 0 6px ' + (open ? 'var(--accent)' : 'var(--green)'),
+      }} />
+      <span style={{ fontFamily: 'var(--mono)', color: open ? 'var(--accent)' : 'var(--text)' }}>agent</span>
+      <span style={{ color: 'var(--dim)' }}>·</span>
+      <span className="mono xs">⌘`</span>
+    </button>
   );
 }
 
